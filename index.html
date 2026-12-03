@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Clock & Quotes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1e3c72, #2a5298);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      transition: background 0.8s ease;
+      padding: 20px;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    #date {
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      color: #a8edea;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    #time {
+      font-size: clamp(3rem, 8vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: 4px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.35);
+      margin-bottom: 28px;
+    }
+
+    .quote-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 24px;
+      margin-bottom: 24px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    #quote-text {
+      font-size: 1.15rem;
+      font-style: italic;
+      line-height: 1.6;
+      color: #f4f4f9;
+      margin-bottom: 10px;
+      transition: opacity 0.4s ease;
+    }
+
+    #quote-author {
+      font-size: 0.95rem;
+      color: #ffd166;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="clock">
+      <p id="date">0000-00-00 DAY</p>
+      <p id="time">00:00:00</p>
+    </div>
+
+    <div class="quote-box">
+      <p id="quote-text">"The future depends on what you do today."</p>
+      <p id="quote-author">— Mahatma Gandhi</p>
+    </div>
+
+    <div class="controls">
+      <button onclick="newQuote()">New Quote</button>
+      <button onclick="changeTheme()">Change Background</button>
+      <button onclick="toggleFormat()" id="format-btn">Switch to 12H</button>
+    </div>
+  </div>
+
+  <script>
+    const WEEK = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+    const QUOTES = [
+      { text: "The future depends on what you do today.", author: "Mahatma Gandhi" },
+      { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+      { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+      { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+      { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
+      { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+      { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+      { text: "Every moment is a fresh beginning.", author: "T.S. Eliot" }
+    ];
+
+    const THEMES = [
+      "linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1e3c72, #2a5298)",
+      "linear-gradient(-45deg, #2b1055, #7597de, #d53369, #daae51)",
+      "linear-gradient(-45deg, #134e5e, #71b280, #0b8793, #360033)",
+      "linear-gradient(-45deg, #141e30, #243b55, #6a11cb, #2575fc)",
+      "linear-gradient(-45deg, #42275a, #734b6d, #b24592, #f15f79)"
+    ];
+
+    let is24Hour = true;
+    let currentTheme = 0;
+    let currentQuote = 0;
+
+    function zeroPadding(num, digit) {
+      return String(num).padStart(digit, '0');
+    }
+
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let period = "";
+
+      if (!is24Hour) {
+        period = hours >= 12 ? " PM" : " AM";
+        hours = hours % 12 || 12;
+      }
+
+      document.getElementById("time").innerText =
+        zeroPadding(hours, 2) + ":" +
+        zeroPadding(now.getMinutes(), 2) + ":" +
+        zeroPadding(now.getSeconds(), 2) + period;
+
+      document.getElementById("date").innerText =
+        now.getFullYear() + "-" +
+        zeroPadding(now.getMonth() + 1, 2) + "-" +
+        zeroPadding(now.getDate(), 2) + " " +
+        WEEK[now.getDay()];
+    }
+
+    function newQuote() {
+      let nextIndex;
+      do {
+        nextIndex = Math.floor(Math.random() * QUOTES.length);
+      } while (nextIndex === currentQuote);
+
+      currentQuote = nextIndex;
+      const quoteEl = document.getElementById("quote-text");
+      const authorEl = document.getElementById("quote-author");
+
+      quoteEl.style.opacity = 0;
+      setTimeout(() => {
+        quoteEl.innerText = `"${QUOTES[currentQuote].text}"`;
+        authorEl.innerText = `— ${QUOTES[currentQuote].author}`;
+        quoteEl.style.opacity = 1;
+      }, 250);
+    }
+
+    function changeTheme() {
+      currentTheme = (currentTheme + 1) % THEMES.length;
+      document.body.style.background = THEMES[currentTheme];
+      document.body.style.backgroundSize = "400% 400%";
+    }
+
+    function toggleFormat() {
+      is24Hour = !is24Hour;
+      document.getElementById("format-btn").innerText = is24Hour ? "Switch to 12H" : "Switch to 24H";
+      updateTime();
+    }
+
+    updateTime();
+    setInterval(updateTime, 1000);
+    setInterval(newQuote, 12000);
+  </script>
+</body>
+</html>
